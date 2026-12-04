@@ -9,6 +9,7 @@ import {
   buildTestCasesWorkbook,
 } from './data_excel.ts';
 import { DOC_TEMPLATES } from './data_docs.ts';
+import { HARNESS_FILES } from './data_harness.ts';
 
 interface ExcelPreviewSheet {
   name: string;
@@ -17,6 +18,8 @@ interface ExcelPreviewSheet {
   rows: string[][];
 }
 
+export type DeliverableExt = 'xlsx' | 'md' | 'json' | 'jsonl' | 'mjs' | 'sh' | 'yaml';
+
 export interface DeliverableItem {
   id: string;
   relPath: string;
@@ -24,13 +27,14 @@ export interface DeliverableItem {
   folderLabel: string;
   filename: string;
   title: string;
-  ext: 'xlsx' | 'md';
+  ext: DeliverableExt;
   stage: string;
   owner: string;
   signRequired: boolean;
   sizeBytes: number;
   url: string;
   previewMarkdown?: string;
+  previewText?: string;
   excelSheets?: ExcelPreviewSheet[];
 }
 
@@ -55,6 +59,16 @@ const STANDARD_DIRS = [
   '05_测试与质量保证',
   '06_上线切换与用户培训',
   '07_项目终验与运维移交',
+  '08_AI_Harness与OpenCode工程套件/.opencode/agents',
+  '08_AI_Harness与OpenCode工程套件/.opencode/commands',
+  '08_AI_Harness与OpenCode工程套件/.ai/requirements',
+  '08_AI_Harness与OpenCode工程套件/.ai/tasks',
+  '08_AI_Harness与OpenCode工程套件/.ai/logs',
+  '08_AI_Harness与OpenCode工程套件/openspec/specs',
+  '08_AI_Harness与OpenCode工程套件/contracts',
+  '08_AI_Harness与OpenCode工程套件/evals/report_golden',
+  '08_AI_Harness与OpenCode工程套件/docs/solutions',
+  '08_AI_Harness与OpenCode工程套件/scripts/harness',
 ];
 
 const FOLDER_LABELS: Record<string, string> = {
@@ -67,6 +81,7 @@ const FOLDER_LABELS: Record<string, string> = {
   '05_测试与质量保证': '05 测试与质量保证',
   '06_上线切换与用户培训': '06 上线切换与用户培训',
   '07_项目终验与运维移交': '07 项目终验与运维移交',
+  '08_AI_Harness与OpenCode工程套件': '08 AI Harness与OpenCode工程套件',
 };
 
 function getFolderInfo(relPath: string) {
@@ -75,6 +90,14 @@ function getFolderInfo(relPath: string) {
     folderKey: firstSegment,
     folderLabel: FOLDER_LABELS[firstSegment] || firstSegment,
   };
+}
+
+function getExt(filename: string): DeliverableExt {
+  const ext = path.extname(filename).replace('.', '').toLowerCase();
+  if (ext === 'xlsx' || ext === 'md' || ext === 'json' || ext === 'jsonl' || ext === 'mjs' || ext === 'sh' || ext === 'yaml') {
+    return ext;
+  }
+  return 'md';
 }
 
 function cellValueToString(val: ExcelJS.CellValue): string {
@@ -211,12 +234,16 @@ async function main() {
     });
   }
 
-  for (const doc of DOC_TEMPLATES) {
+  for (const doc of [...DOC_TEMPLATES, ...HARNESS_FILES]) {
     const absPath = path.join(ROOT_OUT, doc.relPath);
     fs.mkdirSync(path.dirname(absPath), { recursive: true });
     fs.writeFileSync(absPath, doc.content, 'utf-8');
+    if (doc.relPath.endsWith('.sh')) {
+      fs.chmodSync(absPath, 0o755);
+    }
     const stat = fs.statSync(absPath);
     const { folderKey, folderLabel } = getFolderInfo(doc.relPath);
+    const ext = getExt(doc.relPath);
     const encodedUrl =
       '/deliverables/' +
       doc.relPath
@@ -231,13 +258,13 @@ async function main() {
       folderLabel,
       filename: path.basename(doc.relPath),
       title: doc.title,
-      ext: 'md',
+      ext,
       stage: doc.stage,
       owner: doc.owner,
       signRequired: doc.signRequired,
       sizeBytes: stat.size,
       url: encodedUrl,
-      previewMarkdown: doc.content,
+      ...(ext === 'md' ? { previewMarkdown: doc.content } : { previewText: doc.content }),
     });
   }
 
@@ -252,6 +279,7 @@ async function main() {
     totalFiles: manifest.length,
     excelCount: manifest.filter((m) => m.ext === 'xlsx').length,
     docCount: manifest.filter((m) => m.ext === 'md').length,
+    harnessCount: manifest.filter((m) => m.folderKey === '08_AI_Harness与OpenCode工程套件').length,
     items: manifest,
   };
 
@@ -262,7 +290,7 @@ async function main() {
   );
 
   console.log(
-    `Generated ${manifest.length} files (${manifestOut.excelCount} xlsx, ${manifestOut.docCount} md) across ${STANDARD_DIRS.length} directories.`
+    `Generated ${manifest.length} files (${manifestOut.excelCount} xlsx, ${manifestOut.docCount} md, ${manifestOut.harnessCount} harness items) across ${STANDARD_DIRS.length} directories.`
   );
 }
 

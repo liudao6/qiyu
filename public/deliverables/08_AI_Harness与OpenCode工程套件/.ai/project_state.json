@@ -1,0 +1,42 @@
+{
+  "project_name": "网易七鱼客服系统一期(P0)部署配置与定制开发项目",
+  "project_code": "QIYU-P0-2026",
+  "current_phase": "W1_QIYU_TRAINING_AND_SURVEY",
+  "scope_frozen": false,
+  "dates": {
+    "start_date": "2026-12-03",
+    "qiyu_training": "2026-12-07 ~ 2026-12-08",
+    "scope_freeze_gate_g1": "2026-12-18",
+    "code_freeze_gate_g3": "2027-01-11",
+    "phase1_deadline": "2027-01-29",
+    "final_acceptance_deadline": "2027-03-31"
+  },
+  "team_capacity": {
+    "pm_pdm": 1,
+    "devs_onboarded": 2,
+    "dev3_decision_threshold_days": 32,
+    "dev3_status": "PENDING_W2_SIZING",
+    "qa_count_planned": 2,
+    "effective_ratio": 0.8
+  },
+  "active_blockers": [
+    {
+      "id": "BLK-01",
+      "desc": "需向商务/甲方确认智能外呼是否全量用七鱼替代原讯飞iFlyAICC",
+      "owner": "PM/商务",
+      "due": "2026-12-06"
+    },
+    {
+      "id": "BLK-02",
+      "desc": "原清单第24页《电话&在线数据报表需求》与《需传送数据20260720》原表缺失",
+      "owner": "甲方IT/商务",
+      "due": "2026-12-06"
+    }
+  ],
+  "gates_rule": {
+    "require_confirmed_req_before_coding": true,
+    "require_re_review_before_done": true,
+    "require_doc_sync_before_done": true,
+    "require_dev_log_before_done": true
+  }
+}

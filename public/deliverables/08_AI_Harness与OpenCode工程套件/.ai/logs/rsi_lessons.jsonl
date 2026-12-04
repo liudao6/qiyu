@@ -1,0 +1,1 @@
+{"lesson_id":"RSI-001","date":"2026-12-12","source":"RE代码审查打回","trigger":"编写SSO或iframe免登相关逻辑时","lesson":"Token过期或签名失败必须返回标准错误码并渲染重登引导，严禁静默返回空页面","rule_target":"AGENTS.md#2 & docs/solutions/01_已知约束与踩坑复利库.md","sensor_added":"单元测试校验401响应体必须含relogin_url字段"}

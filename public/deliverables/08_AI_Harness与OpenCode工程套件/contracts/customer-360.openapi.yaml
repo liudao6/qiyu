@@ -1,0 +1,46 @@
+openapi: 3.0.3
+info:
+  title: 客户360与未注册企业回传集成契约
+  version: 1.0.0
+  description: 公共共享契约，功能分支禁止私改；用于驱动 mocks/ 与前后端并行开发。
+paths:
+  /api/v1/customer/360:
+    post:
+      summary: 查询客户360与VIP标识（融通/商银）
+      description: 强制要求调用方设置 <= 3000ms 超时熔断
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, traceId]
+              properties:
+                phone:
+                  type: string
+                  example: "13700000076"
+                traceId:
+                  type: string
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    example: 0
+                  data:
+                    type: object
+                    properties:
+                      registered:
+                        type: boolean
+                      isVip:
+                        type: boolean
+                      platform:
+                        type: string
+                        enum: [RONGTONG, SHANGYIN, OTHER]
+                      companyName:
+                        type: string

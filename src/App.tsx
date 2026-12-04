@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   Download,
+  FileCode2,
   FileSpreadsheet,
   FileText,
   Folder,
@@ -12,6 +13,7 @@ import {
   Menu,
   PenLine,
   Search,
+  Terminal,
   X,
 } from 'lucide-react';
 import { MarkdownViewer } from './components/MarkdownViewer';
@@ -23,6 +25,8 @@ interface ExcelPreviewSheet {
   rows: string[][];
 }
 
+type DeliverableExt = 'xlsx' | 'md' | 'json' | 'jsonl' | 'mjs' | 'sh' | 'yaml';
+
 interface DeliverableItem {
   id: string;
   relPath: string;
@@ -30,13 +34,14 @@ interface DeliverableItem {
   folderLabel: string;
   filename: string;
   title: string;
-  ext: 'xlsx' | 'md';
+  ext: DeliverableExt;
   stage: string;
   owner: string;
   signRequired: boolean;
   sizeBytes: number;
   url: string;
   previewMarkdown?: string;
+  previewText?: string;
   excelSheets?: ExcelPreviewSheet[];
 }
 
@@ -49,10 +54,11 @@ interface ManifestData {
   totalFiles: number;
   excelCount: number;
   docCount: number;
+  harnessCount?: number;
   items: DeliverableItem[];
 }
 
-type TypeFilter = 'ALL' | 'xlsx' | 'md' | 'SIGN';
+type TypeFilter = 'ALL' | 'xlsx' | 'md' | 'HARNESS' | 'SIGN';
 
 const FOLDER_ORDER = [
   'ROOT',
@@ -64,6 +70,7 @@ const FOLDER_ORDER = [
   '05_测试与质量保证',
   '06_上线切换与用户培训',
   '07_项目终验与运维移交',
+  '08_AI_Harness与OpenCode工程套件',
 ];
 
 const MILESTONE_GATES = [
@@ -148,6 +155,9 @@ export default function App() {
       if (selectedFolder !== 'ALL' && item.folderKey !== selectedFolder) return false;
       if (typeFilter === 'xlsx' && item.ext !== 'xlsx') return false;
       if (typeFilter === 'md' && item.ext !== 'md') return false;
+      if (typeFilter === 'HARNESS' && item.folderKey !== '08_AI_Harness与OpenCode工程套件') {
+        return false;
+      }
       if (typeFilter === 'SIGN' && !item.signRequired) return false;
       if (q) {
         const hay = `${item.title} ${item.relPath} ${item.stage} ${item.owner}`.toLowerCase();
@@ -167,7 +177,7 @@ export default function App() {
   }, [selectedItem?.id]);
 
   const activeFolderLabel = useMemo(() => {
-    if (selectedFolder === 'ALL') return '全部交付物（00~07全目录）';
+    if (selectedFolder === 'ALL') return '全部交付物（00~08全目录）';
     return folderGroups.find((f) => f.key === selectedFolder)?.label || selectedFolder;
   }, [selectedFolder, folderGroups]);
 
@@ -200,10 +210,49 @@ export default function App() {
     }
   };
 
-  const handleCopyMarkdown = async (item: DeliverableItem) => {
-    if (!item.previewMarkdown) return;
+  const handleDownloadHarnessZip = async () => {
+    if (!manifest || zipProgress) return;
+    const prefix = '08_AI_Harness与OpenCode工程套件/';
+    const harnessItems = manifest.items.filter(
+      (item) => item.folderKey === '08_AI_Harness与OpenCode工程套件'
+    );
+    if (harnessItems.length === 0) return;
+
     try {
-      await navigator.clipboard.writeText(item.previewMarkdown);
+      const zip = new JSZip();
+      for (let i = 0; i < harnessItems.length; i++) {
+        const item = harnessItems[i];
+        setZipProgress(`打包套件 ${i + 1}/${harnessItems.length}`);
+        const res = await fetch(item.url);
+        if (!res.ok) throw new Error(`下载失败: ${item.filename}`);
+        const blob = await res.blob();
+        const relativeRootPath = item.relPath.startsWith(prefix)
+          ? item.relPath.slice(prefix.length)
+          : item.relPath;
+        zip.file(relativeRootPath, blob);
+      }
+      setZipProgress('生成套件...');
+      const archiveBlob = await zip.generateAsync({ type: 'blob' });
+      const blobUrl = URL.createObjectURL(archiveBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = `opencode_ai_harness_kit_${manifest.generatedAt.replace(/-/g, '')}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : '导出 Harness 套件失败');
+    } finally {
+      setZipProgress(null);
+    }
+  };
+
+  const handleCopyText = async (item: DeliverableItem) => {
+    const content = item.previewMarkdown || item.previewText;
+    if (!content) return;
+    try {
+      await navigator.clipboard.writeText(content);
       setCopiedId(item.id);
       setTimeout(() => setCopiedId((prev) => (prev === item.id ? null : prev)), 2000);
     } catch {
@@ -226,7 +275,7 @@ export default function App() {
 
       <nav className="flex-1 overflow-y-auto px-2.5 py-3">
         <div className="mb-1.5 px-2 text-[11px] font-semibold tracking-wider text-slate-400">
-          标准交付目录 (00–07)
+          标准交付目录 (00–08)
         </div>
         <button
           type="button"
@@ -373,23 +422,35 @@ export default function App() {
             <button
               type="button"
               disabled={!manifest || Boolean(zipProgress)}
+              onClick={handleDownloadHarnessZip}
+              title="解压到任意项目根目录即可直接使用 OpenCode"
+              className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
+            >
+              <Terminal className="h-3.5 w-3.5 text-indigo-600" />
+              <span>导出 OpenCode 套件</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={!manifest || Boolean(zipProgress)}
               onClick={handleDownloadAllZip}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded bg-slate-900 px-3 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Archive className="h-3.5 w-3.5" />
-              <span>{zipProgress || '打包下载全套 (.zip)'}</span>
+              <span>{zipProgress || '导出全套 (.zip)'}</span>
             </button>
           </div>
         </header>
 
         {/* Filter & Summary Strip */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-2">
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1">
             {(
               [
                 { id: 'ALL', label: '全部文件' },
                 { id: 'xlsx', label: '预填表格 (.xlsx)' },
                 { id: 'md', label: '文档模板 (.md)' },
+                { id: 'HARNESS', label: 'AI Harness 套件' },
                 { id: 'SIGN', label: '签字门禁件' },
               ] as { id: TypeFilter; label: string }[]
             ).map((tab) => {
@@ -412,13 +473,13 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500 tabular-nums">
-            <span>当前显示 {filteredItems.length} 份</span>
+            <span>当前 {filteredItems.length} 份</span>
             <span>·</span>
-            <span>Excel {manifest?.excelCount ?? 0} 份</span>
+            <span>Excel {manifest?.excelCount ?? 0}</span>
             <span>·</span>
-            <span>模板 {manifest?.docCount ?? 0} 份</span>
+            <span>文档 {manifest?.docCount ?? 0}</span>
             <span>·</span>
-            <span>目录 {manifest?.directories.length ?? 0} 个</span>
+            <span>Harness {manifest?.harnessCount ?? 0}</span>
           </div>
         </div>
 
@@ -488,8 +549,10 @@ export default function App() {
                           <div className="flex items-start gap-2.5">
                             {item.ext === 'xlsx' ? (
                               <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                            ) : (
+                            ) : item.ext === 'md' ? (
                               <FileText className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                            ) : (
+                              <FileCode2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
                             )}
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
@@ -572,10 +635,10 @@ export default function App() {
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    {selectedItem.ext === 'md' && (
+                    {(selectedItem.previewMarkdown || selectedItem.previewText) && (
                       <button
                         type="button"
-                        onClick={() => handleCopyMarkdown(selectedItem)}
+                        onClick={() => handleCopyText(selectedItem)}
                         className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
                       >
                         {copiedId === selectedItem.id ? (
@@ -689,6 +752,10 @@ export default function App() {
                   })()
                 ) : selectedItem.previewMarkdown ? (
                   <MarkdownViewer content={selectedItem.previewMarkdown} />
+                ) : selectedItem.previewText ? (
+                  <pre className="overflow-x-auto rounded border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+                    {selectedItem.previewText}
+                  </pre>
                 ) : (
                   <p className="text-xs text-slate-500">暂无内容预览，请直接点击右上角下载原文件。</p>
                 )}
@@ -800,6 +867,10 @@ export default function App() {
                 })()
               ) : selectedItem.previewMarkdown ? (
                 <MarkdownViewer content={selectedItem.previewMarkdown} />
+              ) : selectedItem.previewText ? (
+                <pre className="overflow-x-auto rounded border border-slate-200 bg-slate-900 p-4 font-mono text-xs leading-relaxed text-slate-100">
+                  {selectedItem.previewText}
+                </pre>
               ) : null}
             </div>
           </div>

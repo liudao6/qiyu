@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "complexity_weights": {
+    "L1": 1.0,
+    "L2": 1.5,
+    "L3": 2.5
+  },
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "req_id": "REQ-001",
+      "title": "运营系统SSO联合认证网关与Token校验服务",
+      "assignee": "开发1",
+      "complexity": "L2",
+      "estimated_days": 3.5,
+      "actual_days": 4.0,
+      "worktree_branch": "feat/task-001-sso-auth",
+      "status": "DONE",
+      "completed_date": "2026-12-12",
+      "rework_count": 1,
+      "verify_cmd": "npm test -- sso",
+      "docs_synced": true
+    },
+    {
+      "task_id": "TASK-002",
+      "req_id": "REQ-001",
+      "title": "运营系统iframe工作台容器嵌入与主动呼出JS桥接",
+      "assignee": "开发2",
+      "complexity": "L2",
+      "estimated_days": 3.5,
+      "actual_days": 3.5,
+      "worktree_branch": "feat/task-002-embed-bridge",
+      "status": "DONE",
+      "completed_date": "2026-12-15",
+      "rework_count": 0,
+      "verify_cmd": "npm test -- embed",
+      "docs_synced": true
+    },
+    {
+      "task_id": "TASK-003",
+      "req_id": "REQ-002",
+      "title": "客户360侧边栏微应用与3000ms熔断降级封装",
+      "assignee": "开发2",
+      "complexity": "L2",
+      "estimated_days": 3.0,
+      "actual_days": null,
+      "worktree_branch": "feat/task-003-sidebar-360",
+      "status": "IN_PROGRESS",
+      "completed_date": null,
+      "rework_count": 0,
+      "verify_cmd": "npm test -- sidebar",
+      "docs_synced": false
+    },
+    {
+      "task_id": "TASK-004",
+      "req_id": "REQ-002",
+      "title": "未注册企业临时资料维护表单与甲方回传接口",
+      "assignee": "开发1",
+      "complexity": "L1",
+      "estimated_days": 3.0,
+      "actual_days": null,
+      "worktree_branch": "feat/task-004-unregistered",
+      "status": "TODO",
+      "completed_date": null,
+      "rework_count": 0,
+      "verify_cmd": "npm test -- unregistered",
+      "docs_synced": false
+    },
+    {
+      "task_id": "TASK-005",
+      "req_id": "REQ-003",
+      "title": "智能外呼任务同步与全量数据回传ETL中间件",
+      "assignee": "开发3",
+      "complexity": "L3",
+      "estimated_days": 11.0,
+      "actual_days": null,
+      "worktree_branch": "feat/task-005-outbound-etl",
+      "status": "BLOCKED",
+      "completed_date": null,
+      "rework_count": 0,
+      "verify_cmd": "npm test -- outbound-etl",
+      "docs_synced": false
+    }
+  ]
+}

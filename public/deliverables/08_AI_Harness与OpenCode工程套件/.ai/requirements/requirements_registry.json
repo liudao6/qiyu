@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-12-03",
+  "items": [
+    {
+      "req_id": "REQ-001",
+      "title": "运营系统iframe嵌入工作台、SSO免登与主动一键呼出/会话",
+      "category": "C_custom",
+      "priority": "P0",
+      "status": "CONFIRMED",
+      "confirmed_by_human": true,
+      "confirmed_at": "2026-12-03",
+      "complexity": "L2",
+      "estimated_days": 7,
+      "api_contract": "contracts/sso-and-embed.openapi.yaml",
+      "acceptance_criteria": [
+        "运营系统登录坐席点击工作台无需二次输入七鱼密码",
+        "客户详情页点击外呼/在线联系自动带入明文目标号唤起七鱼拨号或聊天框",
+        "SSO Token失效时有明确重登引导，禁止白屏"
+      ],
+      "open_questions": [],
+      "related_docs": [
+        "02_产品设计与需求规格/02_PRD与原型/01_P0定制开发产品需求文档(PRD)模板.md",
+        "03_技术架构与研发设计/02_内外系统API接口设计说明书模板.md"
+      ]
+    },
+    {
+      "req_id": "REQ-002",
+      "title": "工作台侧边栏客户360（融通/商银VIP识别）与未注册企业手动建档回传",
+      "category": "C_custom",
+      "priority": "P0",
+      "status": "CONFIRMED",
+      "confirmed_by_human": true,
+      "confirmed_at": "2026-12-03",
+      "complexity": "L2",
+      "estimated_days": 6,
+      "api_contract": "contracts/customer-360.openapi.yaml",
+      "acceptance_criteria": [
+        "VIP客户高亮展示VIP标志与所属平台(融通/商银)",
+        "未注册企业与VIP视觉明显区分，提交表单成功回传业务系统",
+        "甲方接口超时>=3000ms自动熔断降级提示重试，绝对不阻塞七鱼主聊天/接听线程"
+      ],
+      "open_questions": [],
+      "related_docs": [
+        "02_产品设计与需求规格/02_PRD与原型/01_P0定制开发产品需求文档(PRD)模板.md"
+      ]
+    },
+    {
+      "req_id": "REQ-003",
+      "title": "智能外呼任务双向对接及《需传送数据20260720》全量明细回传",
+      "category": "C_custom",
+      "priority": "P0",
+      "status": "NEEDS_CLARIFICATION",
+      "confirmed_by_human": false,
+      "confirmed_at": null,
+      "complexity": "L3",
+      "estimated_days": 11,
+      "api_contract": null,
+      "acceptance_criteria": [],
+      "open_questions": [
+        "Q1: 外呼是由七鱼承接还是保留甲方现有讯飞iFlyAICC系统？",
+        "Q2: 第24页引用的《客服系统需传送数据20260720》完整字段清单尚未提供",
+        "Q3: 第127页《智能外呼数据报表-作废》是否确认整表废弃？"
+      ],
+      "related_docs": [
+        "02_产品设计与需求规格/04_数据与报表口径/01_隐藏Sheet报表指标口径清洗模板.md"
+      ]
+    }
+  ]
+}

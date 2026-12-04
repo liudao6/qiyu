@@ -1,0 +1,18 @@
+{
+  "eval_name": "坐席跨24点状态时长切分与A-B-A转接口径验算",
+  "rules_ref": "docs/solutions/01_已知约束与踩坑复利库.md#RULE-04",
+  "input_sessions": [
+    {
+      "agent": "A001",
+      "login_at": "2027-01-10T23:30:00+08:00",
+      "logout_at": "2027-01-11T00:20:00+08:00",
+      "status_segments": [
+        { "status": "IDLE", "start": "2027-01-10T23:30:00+08:00", "end": "2027-01-11T00:20:00+08:00" }
+      ]
+    }
+  ],
+  "expected_output": {
+    "2027-01-10": { "idle_seconds": 1800, "login_count": 1 },
+    "2027-01-11": { "idle_seconds": 1200, "login_count": 0 }
+  }
+}
